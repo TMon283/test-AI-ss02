@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/layout :: head('Danh sách khách hàng')}"></head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/customers}">
+            <i class="bi bi-people-fill me-2"></i>Quản lý khách hàng
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh sách khách hàng</h5>
+            <a th:href="@{/customers/new}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Thêm khách hàng
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(customers)}" class="text-center text-muted py-5">
+                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                <p class="mb-0">Chưa có khách hàng nào. Hãy thêm khách hàng mới.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(customers)}" class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ tên</th>
+                        <th>Giới tính</th>
+                        <th>Ngày sinh</th>
+                        <th>Quê quán</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th class="text-center" style="width: 140px;">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="customer : ${customers}">
+                        <td th:text="${customer.id}"></td>
+                        <td th:text="${customer.name}"></td>
+                        <td th:text="${customer.gender.label}"></td>
+                        <td th:text="${#temporals.format(customer.dob, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${customer.hometown}"></td>
+                        <td th:text="${customer.email}"></td>
+                        <td th:text="${customer.phone}"></td>
+                        <td class="text-center">
+                            <a th:href="@{/customers/{id}/edit(id=${customer.id})}"
+                               class="btn btn-sm btn-outline-warning" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/customers/{id}/delete(id=${customer.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa khách hàng này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
